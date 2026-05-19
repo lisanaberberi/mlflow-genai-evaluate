@@ -52,6 +52,10 @@ def run_production_monitoring():
         data=traces,
         scorers=[json_format_valid],
     )
+    mlflow.set_tags({
+    "pipeline": "monitoring",
+    "source": "production_traces",
+    })
 
     logger.info("Production monitoring evaluation complete!")
     logger.info(f"Results: {results}")

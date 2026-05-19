@@ -1,8 +1,6 @@
 """
 Central configuration for the MLflow GenAI evaluation pipeline.
 
-All magic strings, URIs, and constants live here so that every
-module imports from one place.
 """
 
 
@@ -16,8 +14,7 @@ import os
 TRACKING_URI: str = os.getenv("MLFLOW_TRACKING_URI", "https://mlflow-stage.dev.ai4eosc.eu")
 
 EXPERIMENT_DEV: str = "squad_qa_evaluation"
-EXPERIMENT_PROD: str = "squad_qa_production"
-EXPERIMENT_SCORERS: str = "squad_qa_scorers"
+EXPERIMENT_PROD: str = "squad_trace_store_production"
 
 MODEL_NAME: str = "GenAISquadQAModel"
 MODEL_ALIAS: str = "production"
