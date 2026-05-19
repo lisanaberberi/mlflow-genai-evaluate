@@ -84,13 +84,3 @@ OpenAI snippet in the docstring.
 
 ---
 
-## Key Improvements over the Original Article
-
-- **Real dataset** — SQuAD v2 from HuggingFace (answerable + unanswerable Qs)
-- **MLflow dataset lineage** — `mlflow.data.from_huggingface()` with digest tracking
-- **4 scorers** instead of 2 (format, exact-match, F1, grounding)
-- **Modular package** — each concern in its own module, easy to extend
-- **Realistic error injection** — simulated malformed JSON and missing keys
-- **CLI with modes** — `dev`, `traffic`, `monitor`, `all`
-=======
-# mlflow-genai-evaluate
