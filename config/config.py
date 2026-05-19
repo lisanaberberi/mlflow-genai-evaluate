@@ -5,9 +5,6 @@ All magic strings, URIs, and constants live here so that every
 module imports from one place.
 """
 
-# export MLFLOW_TRACKING_URI="https://mlflow-stage.dev.ai4eosc.eu"
-# export MLFLOW_TRACKING_USERNAME="bd3f4848-aa5d-4d85-926d-cf1eaea24614"
-# export MLFLOW_TRACKING_PASSWORD="cxN5VjEtdyx3rmGaF7JY25rU"
 
 from __future__ import annotations
 
