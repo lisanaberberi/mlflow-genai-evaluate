@@ -21,7 +21,7 @@ from ..config.config import (
 )
 from ..data_loader import load_squad, download_raw_dataset
 from ..predict.predict import (
-    predict_fn as predict_baseline,
+    predict_baseline,
     predict_minimax,
     predict_gpt_oss
 )

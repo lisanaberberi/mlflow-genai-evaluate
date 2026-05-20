@@ -11,7 +11,7 @@ from __future__ import annotations
 import mlflow
 
 from ..config.config import EXPERIMENT_PROD, TRACKING_URI, get_logger
-from ..scorers import json_format_valid
+from ..scorers import json_format_valid, answer_from_context
 
 logger = get_logger(__name__)
 
@@ -48,14 +48,15 @@ def run_production_monitoring():
 
     # ── Evaluate ────────────────────────────────────────────
     logger.info("Running monitoring evaluation on production traces...")
-    results = mlflow.genai.evaluate(
-        data=traces,
-        scorers=[json_format_valid],
-    )
     mlflow.set_tags({
     "pipeline": "monitoring",
     "source": "production_traces",
     })
+    
+    results = mlflow.genai.evaluate(
+        data=traces,
+        scorers=[json_format_valid, answer_from_context],
+    )
 
     logger.info("Production monitoring evaluation complete!")
     logger.info(f"Results: {results}")

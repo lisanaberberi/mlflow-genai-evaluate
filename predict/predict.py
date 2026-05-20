@@ -25,7 +25,7 @@ logger = get_logger(__name__)
 # 1. Baseline heuristic model
 # ─────────────────────────────────────────────────────────────
 
-def predict_fn(question: str, context: str) -> str:
+def predict_baseline(question: str, context: str) -> str:
     """
     Generate an answer for *question* given *context*.
 

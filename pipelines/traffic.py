@@ -23,7 +23,7 @@ from ..config.config import (
     TRACKING_URI,
     get_logger,
 )
-from ..predict.predict import predict_fn
+from ..predict.predict import predict_baseline, predict_gpt_oss, predict_minimax
 
 from pathlib import Path
 
@@ -48,6 +48,9 @@ def handle_user_request(user_id: str, question: str, context: str) -> str:
             "model_name": MODEL_NAME,
         }
     )
+
+    models = [predict_baseline, predict_minimax, predict_gpt_oss]
+    predict_fn = random.choice(models)
 
     try:
         response = predict_fn(question=question, context=context)
