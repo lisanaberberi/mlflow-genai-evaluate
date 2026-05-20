@@ -11,11 +11,19 @@ from __future__ import annotations
 import json
 import random
 import re
+import os
+
+import mlflow
+from openai import OpenAI
 
 from ..config.config import ERROR_RATE_MALFORMED, ERROR_RATE_MISSING_KEY, get_logger
 
 logger = get_logger(__name__)
 
+
+# ─────────────────────────────────────────────────────────────
+# 1. Baseline heuristic model
+# ─────────────────────────────────────────────────────────────
 
 def predict_fn(question: str, context: str) -> str:
     """
@@ -23,30 +31,6 @@ def predict_fn(question: str, context: str) -> str:
 
     Returns a JSON string: ``{"answer": "...", "confidence": 0.XX}``
 
-    Swap-in example (OpenAI)::
-
-        import openai
-
-        def predict_fn(question: str, context: str) -> str:
-            response = openai.ChatCompletion.create(
-                model="gpt-4o-mini",
-                messages=[
-                    {
-                        "role": "system",
-                        "content": (
-                            "Answer the question using ONLY the context. "
-                            'Return JSON: {"answer": "...", "confidence": 0.XX}. '
-                            "If unanswerable, return "
-                            '{"answer": "", "confidence": 0.0}.'
-                        ),
-                    },
-                    {
-                        "role": "user",
-                        "content": f"Context: {context}\\n\\nQuestion: {question}",
-                    },
-                ],
-            )
-            return response.choices[0].message.content
     """
     # ── Naive extractive heuristic ──────────────────────────
     sentences = re.split(r"(?<=[.!?])\s+", context)
@@ -73,3 +57,65 @@ def predict_fn(question: str, context: str) -> str:
 
     confidence = round(min(best_score / max(len(q_tokens), 1), 1.0), 2)
     return json.dumps({"answer": answer, "confidence": confidence})
+
+
+
+client = OpenAI(
+    api_key=os.getenv("API_KEY"),
+    base_url="https://ki-toolbox.scc.kit.edu/api"
+)
+
+# ─────────────────────────────────────────────────────────────
+# 2. Minimax model (kit.minimax-m2.7-229b)
+# ─────────────────────────────────────────────────────────────
+def predict_minimax(question: str, context: str) -> str:
+    """
+    Make the API call to kit.minimax-m2.7-229b
+    """
+
+    response = client.chat.completions.create(
+        model="kit.minimax-m2.7-229b",
+        messages=[
+            {
+                "role": "system",
+                "content": (
+                    "Answer the question using ONLY the context. "
+                    'Return JSON: {"answer": "...", "confidence": 0.XX}. '
+                    "If unanswerable, return "
+                    '{"answer": "", "confidence": 0.0}.'
+                ),
+            },
+            {
+                "role": "user",
+                "content": f"Context: {context}\\n\\nQuestion: {question}",
+            },
+        ],
+    )
+    return response.choices[0].message.content
+
+# ─────────────────────────────────────────────────────────────
+# 3. GPT OSS model (kit.gpt-oss-120b)
+# ─────────────────────────────────────────────────────────────
+def predict_gpt_oss(question: str, context: str) -> str:
+    """
+    Make the API call to kit.gpt-oss-120b
+    """
+    response = client.chat.completions.create(
+        model="kit.gpt-oss-120b",
+        messages=[
+            {
+                "role": "system",
+                "content": (
+                    "Answer the question using ONLY the context. "
+                    'Return JSON: {"answer": "...", "confidence": 0.XX}. '
+                    "If unanswerable, return "
+                    '{"answer": "", "confidence": 0.0}.'
+                ),
+            },
+            {
+                "role": "user",
+                "content": f"Context: {context}\\n\\nQuestion: {question}",
+            },
+        ],
+    )
+    return response.choices[0].message.content
