@@ -9,6 +9,8 @@ from __future__ import annotations
 from datasets import load_from_disk
 
 import os
+import random
+
 
 import mlflow
 from datasets import load_dataset
@@ -78,10 +80,15 @@ def simulate_production_traffic():
     mlflow.set_experiment(EXPERIMENT_PROD)
     logger.info(f"Production experiment: {EXPERIMENT_PROD}")
 
-    #ds = load_dataset(HF_DATASET_PATH, split=f"validation[:{N_SAMPLES_PROD}]")
+    # ── Load dataset ────────────────────────────────────────
 
-    #ds = load_from_disk("mlflow_genai_eval_squad/datasets/raw/squad_v2_validation_10") 
-    ds = load_from_disk(str(DATASET_RAW_DIR / "squad_v2_validation_10"))
+    rand = random.random()
+
+    ds = load_dataset(HF_DATASET_PATH, split="validation")
+    ds = ds.shuffle(seed=random.randint(0, 10**9))
+    ds = ds.select(range(N_SAMPLES_PROD))
+
+   # ds = load_from_disk(str(DATASET_RAW_DIR / "squad_v2_validation_10"))
     logger.info(f"Simulating {len(ds)} production requests...")
 
     for i, row in enumerate(ds):
