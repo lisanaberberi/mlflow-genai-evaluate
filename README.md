@@ -8,7 +8,7 @@ A modular, production-ready evaluation pipeline for GenAI QA systems using
 ## Project Structure
 
 ```
-mlflow_genai_squad/
+mlflow_genai_eval_squad/
 ├── __init__.py            # Package metadata
 ├── __main__.py            # CLI entry point (python -m mlflow_genai_squad)
 ├── config.py              # Central configuration (URIs, constants)
@@ -46,19 +46,19 @@ mlflow server --host 0.0.0.0 --port 5000
 
 ```bash
 # Development evaluation (load SQuAD, run 4 scorers)
-python -m mlflow_genai_squad --mode dev
+python -m mlflow_genai_eval_squad --mode dev
 
 # Simulate production traffic (creates traces in MLflow)
-python -m mlflow_genai_squad --mode traffic
+python -m mlflow_genai_eval_squad --mode traffic
 
 # Monitor production traces (evaluate with format scorer)
-python -m mlflow_genai_squad --mode monitor
+python -m mlflow_genai_eval_squad --mode monitor
 
 # Run all three stages sequentially
-python -m mlflow_genai_squad --mode all
+python -m mlflow_genai_eval_squad --mode all
 
 # Override tracking URI
-python -m mlflow_genai_squad --mode dev --tracking-uri http://my-server:5000
+python -m mlflow_genai_eval_squad --mode dev --tracking-uri http://my-server:5000
 ```
 
 Then open **http://localhost:5000** to explore results in the MLflow UI.
