@@ -29,7 +29,9 @@ def main() -> None:
         epilog="""\
 Examples
 --------
-  python -m mlflow_genai_eval_squad --mode dev         # Development evaluation
+  python -m mlflow_genai_eval_squad --mode dev         # Development evaluation, builtin scorers
+  python -m mlflow_genai_eval_squad --mode dev --scorers deepeval      # DeepEval LLM judges
+  python -m mlflow_genai_eval_squad --mode dev --scorers all           # Both combined
   python -m mlflow_genai_eval_squad --mode traffic      # Simulate production traffic
   python -m mlflow_genai_eval_squad --mode monitor      # Monitor production traces
   python -m mlflow_genai_eval_squad --mode all          # Run the full pipeline
@@ -40,6 +42,17 @@ Examples
         choices=["dev", "traffic", "monitor", "all"],
         default="dev",
         help="Pipeline stage to run (default: dev)",
+    )
+    parser.add_argument(
+        "--scorers",
+        choices=["code", "deepeval", "all"],
+        default="code",
+        help=(
+            "Which scorers to use in dev evaluation. "
+            "'code' = free custom scorers, "
+            "'deepeval' = LLM-judged (requires API key), "
+            "'all' = both combined. (default: code)"
+        ),
     )
     parser.add_argument(
         "--tracking-uri",
@@ -71,6 +84,8 @@ Examples
         logger.info("STAGE 3 / 3 — PRODUCTION MONITORING")
         logger.info("=" * 70)
         run_production_monitoring()
+
+    
 
     logger.info("Done! Open your MLflow UI to explore results.")
 

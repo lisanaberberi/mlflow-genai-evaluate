@@ -25,23 +25,14 @@ from ..predict.predict import (
     predict_minimax,
     predict_gpt_oss
 )
-from ..scorers import ALL_SCORERS
-
-import urllib3
-urllib3.PoolManager(num_pools=50, maxsize=50)
-
-import requests
-from requests.adapters import HTTPAdapter
-
-adapter = HTTPAdapter(pool_connections=50, pool_maxsize=50)
-
-requests.Session().mount("http://", adapter)
-requests.Session().mount("https://", adapter)
+from ..scorers import ALL_SCORERS, get_all_deepeval_scorers
 
 
 logger = get_logger(__name__)
 
-def run_development_evaluation():
+mlflow.autolog(log_datasets=False)
+
+def run_development_evaluation(scorer_mode: str = "code"):
     """
     Full development evaluation workflow:
 
@@ -49,10 +40,28 @@ def run_development_evaluation():
     2. Load SQuAD v2 with HuggingFace dataset lineage
     3. Log dataset as an MLflow input
     4. Run ``mlflow.genai.evaluate()`` with all custom scorers
+    Args:
+        scorer_mode: "code" (default), "deepeval", or "all"
     """
     mlflow.set_tracking_uri(TRACKING_URI)
     mlflow.set_experiment(EXPERIMENT_DEV)
     logger.info(f"Experiment: {EXPERIMENT_DEV}")
+
+    # ── Select scorers ────────────────────────────────────────
+    if scorer_mode == "code":
+        scorers = ALL_SCORERS
+        logger.info(f"Using {len(scorers)} code-based scorers (no LLM cost)")
+    elif scorer_mode == "deepeval":
+        scorers = get_all_deepeval_scorers()
+        logger.info(f"Using {len(scorers)} DeepEval LLM-judged scorers")
+    elif scorer_mode == "all":
+        scorers = ALL_SCORERS + get_all_deepeval_scorers()
+        logger.info(f"Using {len(scorers)} total scorers (code + DeepEval)")
+    else:
+        raise ValueError(
+            f"Invalid scorer_mode='{scorer_mode}'. "
+            f"Choose from: 'code', 'deepeval', 'all'"
+        )
 
     MODELS = {
     "baseline": predict_baseline,
@@ -79,6 +88,7 @@ def run_development_evaluation():
     hf_ds = hf_ds.select(range(N_SAMPLES_DEV))
 
     dt = datetime.now().strftime("%Y%m%d_%H%M%S")
+
     # ── Log dataset lineage ─────────────────────────────────
     # ── Parent run: Dataset registration ──────────────────────
     with mlflow.start_run(run_name=f"dataset_reg_{dt}") as parent_run:
@@ -121,11 +131,11 @@ def run_development_evaluation():
                     run_name=f"{model_name}_{dt}",
                     nested=True,
                 ) as model_run:
-
+                    
                     results = mlflow.genai.evaluate(
                         data=eval_data,
                         predict_fn=predict_fn,
-                        scorers=ALL_SCORERS,
+                        scorers=scorers,
                     )
 
                     # ── log metrics per model ──
