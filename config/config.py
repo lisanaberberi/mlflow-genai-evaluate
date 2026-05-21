@@ -9,6 +9,20 @@ from __future__ import annotations
 import logging
 import os
 
+# Increase connection pool for MLflow tracking server
+os.environ["MLFLOW_HTTP_REQUEST_MAX_RETRIES"] = "5"
+os.environ["MLFLOW_HTTP_REQUEST_BACKOFF_FACTOR"] = "2"
+
+# patch urllib3 default pool size before MLflow creates its session
+import urllib3
+urllib3.HTTPConnectionPool.QueueCls = type(
+    urllib3.HTTPConnectionPool.QueueCls.__name__,
+    (urllib3.HTTPConnectionPool.QueueCls,),
+    {"maxsize": 50},
+)
+
+# ── Suppress urllib3 pool warnings globally (before any import uses it) ──
+logging.getLogger("urllib3.connectionpool").setLevel(logging.ERROR)
 
 # ── MLflow ──────────────────────────────────────────────────
 TRACKING_URI: str = os.getenv("MLFLOW_TRACKING_URI", "https://mlflow-stage.dev.ai4eosc.eu")
