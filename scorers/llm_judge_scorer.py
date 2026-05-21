@@ -21,6 +21,10 @@ _client = OpenAI(
 )
 _model = os.getenv("KIT_JUDGE_MODEL", "kit.qwen3.5-397b-A17b")
 
+def _clean_think_blocks(text: str) -> str:
+    """Remove <think>...</think> blocks from model output."""
+    import re
+    return re.sub(r"<think>.*?</think>\s*", "", text, flags=re.DOTALL).strip()
 
 def _judge(system_prompt: str, user_prompt: str) -> dict:
     """Call KIT endpoint and parse JSON response."""
@@ -44,6 +48,9 @@ def _judge(system_prompt: str, user_prompt: str) -> dict:
         # DEBUG — remove after fixing
         print(f"[JUDGE RAW] {text[:300]}")
         
+        # Remove <think> blocks from judge response
+        text = _clean_think_blocks(text)
+
         # Clean markdown fences if present
         if text.startswith("```"):
             text = text.split("\n", 1)[1] if "\n" in text else text[3:]
@@ -62,7 +69,7 @@ def _judge(system_prompt: str, user_prompt: str) -> dict:
 def llm_answer_relevancy(inputs, outputs):
     """LLM judge: Is the answer relevant to the question?"""
     question = inputs.get("question", "")
-    answer = extract_answer(outputs)
+    answer = _clean_think_blocks(extract_answer(outputs))
 
     result = _judge(
         system_prompt=(
@@ -86,7 +93,7 @@ def llm_answer_relevancy(inputs, outputs):
 def llm_faithfulness(inputs, outputs):
     """LLM judge: Is the answer faithful to the context?"""
     context = inputs.get("context", "")
-    answer = extract_answer(outputs)
+    answer = _clean_think_blocks(extract_answer(outputs))
 
     result = _judge(
         system_prompt=(
@@ -110,7 +117,7 @@ def llm_faithfulness(inputs, outputs):
 def llm_hallucination(inputs, outputs):
     """LLM judge: Does the answer contain hallucinated information?"""
     context = inputs.get("context", "")
-    answer = extract_answer(outputs)
+    answer = _clean_think_blocks(extract_answer(outputs))
 
     result = _judge(
         system_prompt=(
