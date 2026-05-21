@@ -3,6 +3,8 @@ CLI entry point.
 
 Run with:
     python -m mlflow_genai_eval_squad --mode dev
+    python -m mlflow_genai_eval_squad --mode dev --scorers deepeval   
+    python -m mlflow_genai_eval_squad --mode dev --scorers all         
     python -m mlflow_genai_eval_squad --mode traffic
     python -m mlflow_genai_eval_squad --mode monitor
     python -m mlflow_genai_eval_squad --mode all

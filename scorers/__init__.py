@@ -19,7 +19,7 @@ from .match_scorer import exact_match
 from .f1_scorer import token_f1_score
 from .grounding_scorer import answer_from_context
 
-from .deepeval_scorers import (
+from .deepeval_scorer import (
     get_deepeval_qa_scorers,
     get_all_deepeval_scorers,
 )
