@@ -7,10 +7,12 @@ Code-based scorers (free, no LLM needed):
     exact_match         — Normalized exact-match against valid SQuAD answers
     token_f1_score      — Standard SQuAD token-level F1 (0.0 – 1.0)
     answer_from_context — Checks if the answer is grounded (not hallucinated)
- 
+
 DeepEval LLM-judged scorers (requires LLM endpoint + `pip install deepeval`):
     get_deepeval_qa_scorers    — AnswerRelevancy, Faithfulness, Context*, Hallucination, Bias, Toxicity
     get_all_deepeval_scorers   — Same as above (convenience alias)
+
+Custom LLM-judged scorers (requires LLM endpoint, may  use local LLMs.):
 """
 
 
@@ -23,6 +25,7 @@ from .deepeval_scorer import (
     get_deepeval_qa_scorers,
     get_all_deepeval_scorers,
 )
+from .llm_judge_scorer import LLM_JUDGE_SCORERS
  
 
 
@@ -40,5 +43,6 @@ __all__ = [
     "answer_from_context",
     "get_deepeval_qa_scorers",
     "get_all_deepeval_scorers",
+    "LLM_JUDGE_SCORERS",
     "ALL_SCORERS",
 ]

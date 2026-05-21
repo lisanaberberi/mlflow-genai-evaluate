@@ -3,7 +3,8 @@ CLI entry point.
 
 Run with:
     python -m mlflow_genai_eval_squad --mode dev
-    python -m mlflow_genai_eval_squad --mode dev --scorers deepeval   
+    python -m mlflow_genai_eval_squad --mode dev --scorers deepeval  
+    python -m mlflow_genai_eval_squad.main --mode dev --scorers custom  
     python -m mlflow_genai_eval_squad --mode dev --scorers all         
     python -m mlflow_genai_eval_squad --mode traffic
     python -m mlflow_genai_eval_squad --mode monitor
@@ -32,7 +33,8 @@ def main() -> None:
 Examples
 --------
   python -m mlflow_genai_eval_squad --mode dev         # Development evaluation, builtin scorers
-  python -m mlflow_genai_eval_squad --mode dev --scorers deepeval      # DeepEval LLM judges
+  python -m mlflow_genai_eval_squad --mode dev --scorers deepeval      # DeepEval LLM judges (incurs API cost)
+  python -m mlflow_genai_eval_squad.main --mode dev --scorers custom    # Custom LLM judges (no cost if using local LLM)
   python -m mlflow_genai_eval_squad --mode dev --scorers all           # Both combined
   python -m mlflow_genai_eval_squad --mode traffic      # Simulate production traffic
   python -m mlflow_genai_eval_squad --mode monitor      # Monitor production traces
@@ -47,12 +49,13 @@ Examples
     )
     parser.add_argument(
         "--scorers",
-        choices=["code", "deepeval", "all"],
+        choices=["code", "deepeval", "custom","all"],
         default="code",
         help=(
             "Which scorers to use in dev evaluation. "
             "'code' = free custom scorers, "
             "'deepeval' = LLM-judged (requires API key), "
+            "'custom' = your custom LLM-judged scorers, "
             "'all' = both combined. (default: code)"
         ),
     )
@@ -73,7 +76,7 @@ Examples
         logger.info("=" * 70)
         logger.info("STAGE 1 / 3 — DEVELOPMENT EVALUATION")
         logger.info("=" * 70)
-        run_development_evaluation()
+        run_development_evaluation(scorer_mode=args.scorers)
 
     if args.mode in ("traffic", "all"):
         logger.info("=" * 70)
@@ -85,7 +88,7 @@ Examples
         logger.info("=" * 70)
         logger.info("STAGE 3 / 3 — PRODUCTION MONITORING")
         logger.info("=" * 70)
-        run_production_monitoring()
+        run_production_monitoring(scorer_mode=args.scorers)
 
     
 

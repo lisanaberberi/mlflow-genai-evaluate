@@ -25,7 +25,7 @@ from ..predict.predict import (
     predict_minimax,
     predict_gpt_oss
 )
-from ..scorers import ALL_SCORERS, get_all_deepeval_scorers
+from ..scorers import ALL_SCORERS, get_all_deepeval_scorers, LLM_JUDGE_SCORERS
 
 
 logger = get_logger(__name__)
@@ -54,6 +54,9 @@ def run_development_evaluation(scorer_mode: str = "code"):
     elif scorer_mode == "deepeval":
         scorers = get_all_deepeval_scorers()
         logger.info(f"Using {len(scorers)} DeepEval LLM-judged scorers")
+    elif scorer_mode == "custom":
+        scorers = LLM_JUDGE_SCORERS
+        logger.info(f"Using {len(scorers)} custom LLM-judged scorers")
     elif scorer_mode == "all":
         scorers = ALL_SCORERS + get_all_deepeval_scorers()
         logger.info(f"Using {len(scorers)} total scorers (code + DeepEval)")
