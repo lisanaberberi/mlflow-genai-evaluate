@@ -8,6 +8,10 @@ import re
 import string
 
 
+def clean_think_blocks(text: str) -> str:
+    """Remove <think>...</think> blocks from model output."""
+    return re.sub(r"<think>.*?</think>\s*", "", text, flags=re.DOTALL).strip()
+
 def normalize_text(text: str) -> str:
     """
     Normalize text for comparison:
@@ -31,7 +35,9 @@ def extract_answer(outputs) -> str:
     import json
 
     try:
-        parsed = json.loads(outputs) if isinstance(outputs, str) else outputs
+        text = outputs if isinstance(outputs, str) else str(outputs)
+        text = clean_think_blocks(text)
+        parsed = json.loads(text)
         return parsed.get("answer", str(outputs))
     except (json.JSONDecodeError, AttributeError):
         return str(outputs)

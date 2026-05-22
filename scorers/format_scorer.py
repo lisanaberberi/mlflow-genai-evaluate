@@ -7,10 +7,13 @@ Checks that the model output is valid JSON containing the required 'answer' key.
 from __future__ import annotations
 
 import json
+import re
 from typing import Dict, Union
 
 from mlflow.entities import Feedback
 from mlflow.genai.scorers import scorer
+
+import re
 
 
 @scorer
@@ -20,7 +23,9 @@ def json_format_valid(outputs: Union[Dict, str]) -> Feedback:
         if isinstance(outputs, dict):
             output_json = outputs
         elif isinstance(outputs, str):
-            output_json = json.loads(outputs)
+            # Strip <think> blocks
+            cleaned = re.sub(r"<think>.*?</think>\s*", "", outputs, flags=re.DOTALL).strip()
+            output_json = json.loads(cleaned)
         else:
             raise ValueError(f"Unexpected type: {type(outputs)}")
     except Exception as e:
