@@ -66,7 +66,7 @@ def run_production_monitoring(scorer_mode: str = "code"):
 
     results = mlflow.genai.evaluate(
         data=traces,
-        scorers=[json_format_valid, answer_from_context],
+        scorers=[json_format_valid, *LLM_JUDGE_SCORERS],
     )
 
     logger.info("Production monitoring evaluation complete!")

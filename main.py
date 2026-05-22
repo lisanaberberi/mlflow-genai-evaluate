@@ -38,7 +38,7 @@ Examples
   python -m mlflow_genai_eval_squad --mode dev --scorers all           # Both combined
   python -m mlflow_genai_eval_squad --mode traffic      # Simulate production traffic
   python -m mlflow_genai_eval_squad --mode monitor      # Monitor production traces
-  python -m mlflow_genai_eval_squad --mode all          # Run the full pipeline
+  python -m mlflow_genai_eval_squad --mode all  --scorers all # Run the full pipeline
         """,
     )
     parser.add_argument(

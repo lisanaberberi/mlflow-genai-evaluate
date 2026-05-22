@@ -12,7 +12,7 @@ DeepEval LLM-judged scorers (requires LLM endpoint + `pip install deepeval`):
     get_deepeval_qa_scorers    — AnswerRelevancy, Faithfulness, Context*, Hallucination, Bias, Toxicity
     get_all_deepeval_scorers   — Same as above (convenience alias)
 
-Custom LLM-judged scorers (requires LLM endpoint, may  use local LLMs.):
+Custom LLM-judged scorers (requires LLM endpoint, may  use local LLMs.) — answer_relevancy, faithfulness, hallucination,
 """
 
 
