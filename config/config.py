@@ -38,7 +38,7 @@ HF_DATASET_PATH: str = "rajpurkar/squad_v2"
 HF_SPLIT_DEV: str = "validation"
 HF_SPLIT_PROD: str = "validation"
 N_SAMPLES_DEV: int = 15
-N_SAMPLES_PROD: int = 15
+N_SAMPLES_PROD: int = 5
 
 # ── Prediction simulation ──────────────────────────────────
 # Probability of returning malformed JSON (for realistic eval)

@@ -88,7 +88,7 @@ Examples
         logger.info("=" * 70)
         logger.info("STAGE 3 / 3 — PRODUCTION MONITORING")
         logger.info("=" * 70)
-        run_production_monitoring(scorer_mode=args.scorers)
+        run_production_monitoring()
 
     
 

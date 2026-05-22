@@ -7,6 +7,7 @@ automated production monitoring without ground-truth labels).
 """
 
 from __future__ import annotations
+import os
 
 import mlflow
 
@@ -16,7 +17,7 @@ from ..scorers import json_format_valid, answer_from_context, get_all_deepeval_s
 logger = get_logger(__name__)
 
 
-def run_production_monitoring(scorer_mode: str = "code"):
+def run_production_monitoring():
     """
     Monitoring workflow:
 
@@ -27,15 +28,6 @@ def run_production_monitoring(scorer_mode: str = "code"):
     mlflow.set_tracking_uri(TRACKING_URI)
     mlflow.set_experiment(EXPERIMENT_PROD)
 
-    # ── Select scorers ──────────────────────────────────────
-    if scorer_mode == "code":
-        scorers = [json_format_valid]  # your current default
-    elif scorer_mode == "deepeval":
-        scorers = get_all_deepeval_scorers()
-    elif scorer_mode == "custom":
-        scorers = LLM_JUDGE_SCORERS
-    elif scorer_mode == "all":
-        scorers = [json_format_valid] + get_all_deepeval_scorers()
 
     # ── Retrieve production traces ──────────────────────────
     logger.info("Searching for production traces...")
@@ -62,6 +54,7 @@ def run_production_monitoring(scorer_mode: str = "code"):
     mlflow.set_tags({
     "pipeline": "monitoring",
     "source": "production_traces",
+    "judge_model": os.getenv("JUDGE_MODEL"),
     })
 
     results = mlflow.genai.evaluate(

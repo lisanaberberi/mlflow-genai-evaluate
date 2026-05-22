@@ -6,6 +6,7 @@ all custom scorers via mlflow.genai.evaluate().
 """
 
 from __future__ import annotations
+import os
 
 import mlflow
 import random
@@ -58,12 +59,12 @@ def run_development_evaluation(scorer_mode: str = "code"):
         scorers = LLM_JUDGE_SCORERS
         logger.info(f"Using {len(scorers)} custom LLM-judged scorers")
     elif scorer_mode == "all":
-        scorers = ALL_SCORERS + get_all_deepeval_scorers()
-        logger.info(f"Using {len(scorers)} total scorers (code + DeepEval)")
+        scorers = ALL_SCORERS + get_all_deepeval_scorers() + LLM_JUDGE_SCORERS
+        logger.info(f"Using {len(scorers)} total scorers (code + DeepEval + LLM-Judge)")
     else:
         raise ValueError(
             f"Invalid scorer_mode='{scorer_mode}'. "
-            f"Choose from: 'code', 'deepeval', 'all'"
+            f"Choose from: 'code', 'deepeval', 'custom', 'all'"
         )
 
     MODELS = {
@@ -129,11 +130,13 @@ def run_development_evaluation(scorer_mode: str = "code"):
             for model_name, predict_fn in MODELS.items():
 
                 logger.info(f"Running evaluation for model: {model_name}")
-
+            
                 with mlflow.start_run(
                     run_name=f"{model_name}_{dt}",
                     nested=True,
                 ) as model_run:
+                    
+                    mlflow.set_tag("judge_model", os.getenv("JUDGE_MODEL"))
                     
                     results = mlflow.genai.evaluate(
                         data=eval_data,

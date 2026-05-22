@@ -19,7 +19,7 @@ _client = OpenAI(
     api_key=os.getenv("OPENAI_API_KEY", ""),
     base_url=os.getenv("OPENAI_BASE_URL", "https://ki-toolbox.scc.kit.edu/api"),
 )
-_model = os.getenv("KIT_JUDGE_MODEL", "kit.qwen3.5-397b-A17b")
+_model = os.getenv("JUDGE_MODEL")
 
 def _clean_think_blocks(text: str) -> str:
     """Remove <think>...</think> blocks from model output."""
@@ -37,12 +37,11 @@ def _judge(system_prompt: str, user_prompt: str) -> dict:
             ],
             temperature=0.0,
         )
-        text = response.choices[0].message.content.strip()
+        text = response.choices[0].message.content
 
-        # Handle None content (thinking models, empty responses)
         if text is None:
             return {"error": "Model returned empty content"}
-        
+
         text = text.strip()
         
         # DEBUG — remove after fixing
@@ -92,7 +91,7 @@ def llm_answer_relevancy(inputs, outputs):
 @scorer
 def llm_faithfulness(inputs, outputs):
     """LLM judge: Is the answer faithful to the context?"""
-    context = inputs.get("context", "")
+    context = inputs.get("context", "")[:2000]  # ← limit context length
     answer = _clean_think_blocks(extract_answer(outputs))
 
     result = _judge(
