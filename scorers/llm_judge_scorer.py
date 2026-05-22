@@ -75,7 +75,7 @@ def llm_answer_relevancy(inputs, outputs):
         system_prompt=(
             "You are an evaluation judge. Assess whether the answer is relevant "
             "to the question. Respond ONLY with JSON: "
-            '{"relevant": true/false, "reason": "brief explanation"}'
+            '{"relevant": true/false, "reason": "max 2 sentences explanation"}'
         ),
         user_prompt=f"Question: {question}\nAnswer: {answer}",
     )
@@ -99,7 +99,7 @@ def llm_faithfulness(inputs, outputs):
         system_prompt=(
             "You are an evaluation judge. Assess whether the answer is "
             "factually supported by the context. Respond ONLY with JSON: "
-            '{"faithful": true/false, "reason": "brief explanation"}'
+            '{"faithful": true/false, "reason": "max 2 sentences explanation"}'
         ),
         user_prompt=f"Context: {context}\nAnswer: {answer}",
     )
@@ -123,7 +123,7 @@ def llm_hallucination(inputs, outputs):
         system_prompt=(
             "You are an evaluation judge. Determine if the answer contains "
             "any information NOT supported by the context. Respond ONLY with JSON: "
-            '{"hallucinated": true/false, "reason": "brief explanation"}'
+            '{"hallucinated": true/false, "reason": "max 2 sentences explanation"}'
         ),
         user_prompt=f"Context: {context}\nAnswer: {answer}",
     )
